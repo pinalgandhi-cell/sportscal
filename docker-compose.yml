@@ -1,0 +1,14 @@
+services:
+  sportscal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - sportscal-data:/app/prisma
+
+volumes:
+  sportscal-data:

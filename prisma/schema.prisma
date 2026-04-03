@@ -1,0 +1,474 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum FamilyRole {
+  admin
+  viewer
+}
+
+enum ContactRelationship {
+  parent
+  grandparent
+  guardian
+  other
+}
+
+enum OrganisationType {
+  club
+  school
+  county
+  regional
+  academy
+}
+
+enum FeedTopologyType {
+  single_team
+  club_level
+  multi_org
+}
+
+enum FeedSyncStatus {
+  idle
+  success
+  error
+  pending
+}
+
+enum ExclusionMatchField {
+  title
+  description
+  either
+}
+
+enum ExclusionMatchType {
+  contains
+  exact
+  starts_with
+}
+
+enum ExclusionAction {
+  silent
+  log
+}
+
+enum EventType {
+  fixture
+  training
+  other
+}
+
+enum EventSource {
+  feed
+  manual
+}
+
+enum EventStatus {
+  confirmed
+  tentative
+  cancelled
+}
+
+enum ClassificationStatus {
+  classified
+  unclassified
+  dismissed
+}
+
+enum HomeAway {
+  home
+  away
+}
+
+enum AvailabilityStatus {
+  available
+  unavailable
+  unknown
+}
+
+enum CoachSelectionStatus {
+  selected
+  not_selected
+  unknown
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String?
+  email          String          @unique
+  emailVerified  DateTime?
+  image          String?
+  passwordHash   String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  accounts       Account[]
+  sessions       Session[]
+  memberships    FamilyMember[]
+  familyInvites  Family[]        @relation("FamilyOwner")
+  authenticators Authenticator[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sessionToken])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+  @@unique([token])
+}
+
+model Authenticator {
+  credentialID         String
+  userId               String
+  providerAccountId    String
+  credentialPublicKey  String
+  counter              Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports           String?
+  user                 User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, credentialID])
+  @@unique([credentialID])
+}
+
+model Family {
+  id            String          @id @default(cuid())
+  name          String          @default("")
+  inviteCode    String          @unique
+  setupComplete Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  ownerId       String?
+  owner         User?           @relation("FamilyOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  members       FamilyMember[]
+  children      Child[]
+  organisations Organisation[]
+  contacts      FamilyContact[]
+  shareLinks    ShareLink[]
+  sportTypes    SportType[]
+}
+
+model FamilyMember {
+  id        String     @id @default(cuid())
+  familyId  String
+  userId    String
+  role      FamilyRole
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  family    Family     @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([familyId, userId])
+}
+
+model FamilyContact {
+  id           String              @id @default(cuid())
+  familyId     String
+  name         String
+  relationship ContactRelationship
+  phone        String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  family       Family              @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  dropOffFor   Transport[]         @relation("DropOffContact")
+  pickUpFor    Transport[]         @relation("PickUpContact")
+}
+
+model Child {
+  id             String         @id @default(cuid())
+  familyId       String
+  name           String
+  baseColour     String
+  avatarInitials String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  family         Family         @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  teams          Team[]
+  feeds          CalendarFeed[]
+  events         Event[]
+  conflicts      Conflict[]
+}
+
+model Organisation {
+  id         String                 @id @default(cuid())
+  familyId   String
+  name       String
+  contextSport String               @default("")
+  type       OrganisationType
+  colour     String
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+  family     Family                 @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  teams      Team[]
+  sportLinks OrganisationSport[]
+  feeds      CalendarFeed[]
+  events     Event[]
+  feedScopes FeedOrganisationScope[]
+
+  @@unique([familyId, name, contextSport])
+}
+
+model SportType {
+  id            String              @id @default(cuid())
+  familyId      String
+  name          String
+  slug          String
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  family        Family              @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  organisations OrganisationSport[]
+
+  @@unique([familyId, slug])
+}
+
+model OrganisationSport {
+  organisationId String
+  sportTypeId    String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  sportType      SportType    @relation(fields: [sportTypeId], references: [id], onDelete: Cascade)
+
+  @@id([organisationId, sportTypeId])
+}
+
+model Team {
+  id        String       @id @default(cuid())
+  orgId     String
+  childId   String
+  name      String
+  sport     String
+  colour    String
+  ageGroup  String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  org       Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  child     Child        @relation(fields: [childId], references: [id], onDelete: Cascade)
+  feeds     CalendarFeed[]
+  events    Event[]
+
+  @@unique([orgId, childId, name])
+}
+
+model CalendarFeed {
+  id            String                 @id @default(cuid())
+  childId       String
+  orgId         String?
+  teamId        String?
+  url           String
+  topologyType  FeedTopologyType
+  providerLabel String
+  displayName   String
+  syncFrequency Int                    @default(60)
+  lastSyncedAt  DateTime?
+  syncStatus    FeedSyncStatus         @default(idle)
+  lastSyncError String?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  child         Child                  @relation(fields: [childId], references: [id], onDelete: Cascade)
+  org           Organisation?          @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  team          Team?                  @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  rules         FeedExclusionRule[]
+  excludedEvents ExcludedEventLog[]
+  events        Event[]
+  orgScopes     FeedOrganisationScope[]
+
+  @@index([childId, topologyType])
+}
+
+model FeedOrganisationScope {
+  feedId String
+  orgId  String
+  feed   CalendarFeed @relation(fields: [feedId], references: [id], onDelete: Cascade)
+  org    Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@id([feedId, orgId])
+}
+
+model FeedExclusionRule {
+  id         String              @id @default(cuid())
+  feedId     String
+  matchField ExclusionMatchField
+  matchType  ExclusionMatchType
+  matchValue String
+  action     ExclusionAction     @default(log)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  feed       CalendarFeed        @relation(fields: [feedId], references: [id], onDelete: Cascade)
+  excluded   ExcludedEventLog[]
+}
+
+model ExcludedEventLog {
+  id              String            @id @default(cuid())
+  feedId          String
+  feedUid         String?
+  rawTitle        String
+  eventDate       DateTime?
+  rawPayload      Json
+  excludedAt      DateTime          @default(now())
+  restoredAt      DateTime?
+  exclusionRuleId String
+  feed            CalendarFeed      @relation(fields: [feedId], references: [id], onDelete: Cascade)
+  exclusionRule   FeedExclusionRule @relation(fields: [exclusionRuleId], references: [id], onDelete: Cascade)
+
+  @@index([feedId, excludedAt])
+}
+
+model Event {
+  id                   String               @id @default(cuid())
+  childId              String
+  teamId               String?
+  orgId                String?
+  feedId               String?
+  type                 EventType            @default(other)
+  date                 DateTime
+  startTime            DateTime?
+  endTime              DateTime?
+  opponent             String?
+  venue                String?
+  venueAddress         String?
+  homeAway             HomeAway?
+  sport                String?
+  title                String
+  notes                String?
+  source               EventSource
+  feedUid              String?
+  dedupeKey            String
+  status               EventStatus          @default(tentative)
+  classificationStatus ClassificationStatus @default(unclassified)
+  priority             Int?
+  selected             CoachSelectionStatus @default(unknown)
+  availability         AvailabilityStatus   @default(unknown)
+  incomplete           Boolean              @default(false)
+  hiddenAt             DateTime?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  child                Child                @relation(fields: [childId], references: [id], onDelete: Cascade)
+  team                 Team?                @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  org                  Organisation?        @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  feed                 CalendarFeed?        @relation(fields: [feedId], references: [id], onDelete: SetNull)
+  override             EventOverride?
+  transport            Transport?
+  conflictLinks        ConflictEvent[]
+  resolutionFor        Conflict[]           @relation("ConflictResolution")
+
+  @@index([childId, date])
+  @@index([feedId, feedUid])
+  @@index([dedupeKey])
+  @@unique([feedId, dedupeKey])
+}
+
+model EventOverride {
+  id                   String               @id @default(cuid())
+  eventId              String               @unique
+  childId              String?
+  teamId               String?
+  orgId                String?
+  type                 EventType?
+  date                 DateTime?
+  startTime            DateTime?
+  endTime              DateTime?
+  opponent             String?
+  venue                String?
+  venueAddress         String?
+  homeAway             HomeAway?
+  sport                String?
+  title                String?
+  notes                String?
+  status               EventStatus?
+  classificationStatus ClassificationStatus?
+  priority             Int?
+  selected             CoachSelectionStatus?
+  availability         AvailabilityStatus?
+  updatedAt            DateTime             @updatedAt
+  event                Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model Transport {
+  id                   String         @id @default(cuid())
+  eventId              String         @unique
+  dropOffContactId     String?
+  dropOffFreetext      String?
+  pickUpContactId      String?
+  pickUpFreetext       String?
+  dropOffNotes         String?
+  pickUpNotes          String?
+  bothParentsAttending Boolean        @default(false)
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  event                Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  dropOffContact       FamilyContact? @relation("DropOffContact", fields: [dropOffContactId], references: [id], onDelete: SetNull)
+  pickUpContact        FamilyContact? @relation("PickUpContact", fields: [pickUpContactId], references: [id], onDelete: SetNull)
+}
+
+model Conflict {
+  id                String          @id @default(cuid())
+  childId           String
+  resolutionEventId String?
+  resolvedAt        DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  child             Child           @relation(fields: [childId], references: [id], onDelete: Cascade)
+  resolutionEvent   Event?          @relation("ConflictResolution", fields: [resolutionEventId], references: [id], onDelete: SetNull)
+  events            ConflictEvent[]
+
+  @@index([childId, resolvedAt])
+}
+
+model ConflictEvent {
+  conflictId String
+  eventId    String
+  conflict   Conflict @relation(fields: [conflictId], references: [id], onDelete: Cascade)
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([conflictId, eventId])
+}
+
+model ShareLink {
+  id        String   @id @default(cuid())
+  familyId  String
+  token     String   @unique
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  family    Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+}

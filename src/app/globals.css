@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f8fc;
+  --foreground: #0f172a;
+  --surface: #edf3ff;
+  --surface-strong: #ffffff;
+  --surface-tint: rgba(255, 255, 255, 0.82);
+  --muted-foreground: #52607a;
+  --border: rgba(148, 163, 184, 0.22);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --brand: #0f766e;
+  --brand-strong: #115e59;
+  --brand-contrast: #7c3aed;
+  --brand-soft: rgba(15, 118, 110, 0.12);
+  --brand-glow: rgba(15, 118, 110, 0.18);
+  --contrast-glow: rgba(124, 58, 237, 0.16);
+  --panel-shadow: 0 24px 80px -32px rgba(15, 23, 42, 0.28);
+  --panel-shadow-strong: 0 40px 120px -48px rgba(15, 23, 42, 0.42);
+  --child-lana: #0f766e;
+  --child-alessia: #f97316;
+  --team-school: #7c3aed;
+  --team-neutral: #98a2b3;
+  --danger: #dc2626;
+  --font-geist-sans: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.14), transparent 24%),
+    radial-gradient(circle at 100% 0%, rgba(15, 118, 110, 0.18), transparent 28%),
+    radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.75), transparent 32%),
+    linear-gradient(180deg, #fcfdff 0%, #f6f8fc 42%, #edf4ff 100%);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(15, 118, 110, 0.18);
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, var(--contrast-glow), transparent 20rem),
+    radial-gradient(circle at 82% 12%, var(--brand-glow), transparent 24rem),
+    radial-gradient(circle at 50% 100%, rgba(249, 115, 22, 0.09), transparent 28rem);
+}
+
+.app-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  mask-image: linear-gradient(180deg, rgba(15, 23, 42, 0.2), transparent 78%);
+}
+
+.page-shell {
+  margin-inline: auto;
+  display: flex;
+  min-height: calc(100vh - 5rem);
+  width: 100%;
+  max-width: 80rem;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 2rem;
+  padding: 2rem;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.72)),
+    linear-gradient(120deg, rgba(124, 58, 237, 0.08), rgba(15, 118, 110, 0.08));
+  box-shadow: var(--panel-shadow-strong);
+  backdrop-filter: blur(22px);
+}
+
+.page-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -4rem -4rem auto;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle, rgba(15, 118, 110, 0.16), rgba(15, 118, 110, 0) 68%);
+  pointer-events: none;
+}
+
+.surface-panel {
+  border: 1px solid var(--border);
+  border-radius: 1.75rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.84));
+  box-shadow: var(--panel-shadow);
+}
+
+.soft-panel {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.72)),
+    linear-gradient(135deg, rgba(124, 58, 237, 0.04), rgba(15, 118, 110, 0.06));
+  box-shadow: 0 20px 60px -40px rgba(15, 23, 42, 0.32);
+}
+
+.tint-panel {
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(160deg, rgba(113, 201, 206, 0.12), rgba(124, 58, 237, 0.06)),
+    rgba(255, 255, 255, 0.82);
+  box-shadow: 0 24px 60px -42px rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(18px);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(15, 118, 110, 0.16);
+  border-radius: 9999px;
+  padding: 0.45rem 0.8rem;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--brand-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.primary-action,
+.primary-action:link,
+.primary-action:visited,
+.primary-action:hover,
+.primary-action:active {
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding-inline: 1.25rem;
+  background: linear-gradient(135deg, var(--foreground), #1e293b);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 18px 44px -24px rgba(15, 23, 42, 0.52);
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.primary-action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 24px 52px -24px rgba(15, 23, 42, 0.56);
+}
+
+.primary-action svg {
+  color: currentColor;
+}
+
+.secondary-action {
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  padding-inline: 1.25rem;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.secondary-action:hover {
+  transform: translateY(-1px);
+  background: white;
+  border-color: rgba(148, 163, 184, 0.38);
+}
+
+@media (min-width: 640px) {
+  .page-shell {
+    padding-inline: 2.5rem;
+  }
+
+  .page-hero {
+    padding: 2.4rem;
+  }
+}
