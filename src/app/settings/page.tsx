@@ -7,7 +7,6 @@ import {
   syncConfiguredFeeds,
 } from "@/app/actions/family";
 import { db } from "@/lib/db";
-import { env } from "@/lib/env";
 import { getOrganisationDisplayName } from "@/lib/organisations";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +84,8 @@ export default async function SettingsPage({
   if (!family) {
     return null;
   }
+
+  const appUrl = process.env.APP_URL?.replace(/\/$/, "") ?? "";
 
   return (
     <main className="page-shell max-w-5xl">
@@ -354,7 +355,9 @@ export default async function SettingsPage({
               <ul className="mt-3 space-y-3 text-sm text-[var(--muted-foreground)]">
                 {family.shareLinks.map((link) => (
                   <li key={link.id} className="tint-panel p-3">
-                    <div className="break-all">{`${env.APP_URL}/share/${link.token}`}</div>
+                    <div className="break-all">
+                      {appUrl ? `${appUrl}/share/${link.token}` : `/share/${link.token}`}
+                    </div>
                     <div className="mt-1">
                       {link.revokedAt ? "Revoked" : "Active"}
                     </div>
