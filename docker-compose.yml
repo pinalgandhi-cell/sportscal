@@ -1,14 +1,31 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sportscal
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sportscal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   sportscal:
     build:
       context: .
       dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "3000:3000"
     env_file:
       - .env
-    volumes:
-      - sportscal-data:/app/prisma
 
 volumes:
-  sportscal-data:
+  postgres-data:

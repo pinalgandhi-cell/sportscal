@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
+  DIRECT_URL: z.string().optional(),
   AUTH_SECRET: z.string().min(1),
   AUTH_TRUST_HOST: z.string().optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
@@ -17,6 +18,7 @@ const envSchema = z.object({
 
 export const env = envSchema.parse({
   DATABASE_URL: process.env.DATABASE_URL,
+  DIRECT_URL: process.env.DIRECT_URL,
   AUTH_SECRET: process.env.AUTH_SECRET,
   AUTH_TRUST_HOST: process.env.AUTH_TRUST_HOST,
   APP_URL: process.env.APP_URL,

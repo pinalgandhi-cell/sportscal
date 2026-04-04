@@ -2,15 +2,13 @@ services:
   - type: web
     name: sportscal
     runtime: docker
-    plan: starter
+    plan: free
     autoDeploy: true
-    disk:
-      name: sportscal-data
-      mountPath: /app/prisma
-      sizeGB: 1
     envVars:
       - key: DATABASE_URL
-        value: file:/app/prisma/dev.db
+        sync: false
+      - key: DIRECT_URL
+        sync: false
       - key: AUTH_TRUST_HOST
         value: "true"
       - key: APP_URL
