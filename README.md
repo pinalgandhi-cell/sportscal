@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SportsCal
 
-## Getting Started
+SportsCal is a self-hostable family sports scheduling app for parents managing multiple children, teams, organisations, feed imports, transport, conflicts, and manual events.
 
-First, run the development server:
+## Local development
+
+1. Copy `.env.example` to `.env`
+2. Install dependencies
+3. Run the app
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses Prisma with SQLite by default.
 
-## Learn More
+Useful commands:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run prisma:generate
+npm run db:seed
+npm run build
+npm test
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploying on Render
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This repository is configured for Render using `render.yaml`.
 
-## Deploy on Vercel
+### Important
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- The app uses SQLite, so you must use a persistent disk.
+- The Docker container now runs migrations on boot, but it does **not** reseed on every restart.
+- Seed the app once after the first deploy.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Render setup
+
+1. Create a new Web Service from this GitHub repo.
+2. Render should detect the included `render.yaml`.
+3. Confirm the persistent disk is mounted at:
+
+```text
+/app/prisma
+```
+
+4. Set or confirm these environment variables:
+
+- `DATABASE_URL=file:/app/prisma/dev.db`
+- `APP_URL=https://your-render-service.onrender.com`
+- `AUTH_SECRET`
+- `AUTH_TRUST_HOST=true`
+- `SEED_ADMIN_EMAIL`
+- `SEED_ADMIN_PASSWORD`
+
+Optional feed and family configuration:
+
+- `SPORTS_CAL_FAMILY_NAME`
+- `SPORTS_CAL_FEED_SCHOOL_1ST_XI_URL`
+- `SPORTS_CAL_FEED_SCHOOL_U15A_URL`
+- `SPORTS_CAL_FEED_EALING_CC_URL`
+- `SPORTS_CAL_FEED_LORDS_YOUTH_URL`
+- `SPORTS_CAL_FEED_SPOND_URL`
+
+### First deploy
+
+After the service is live, open a Render shell for the service and run:
+
+```bash
+npm run db:seed
+```
+
+That seeds the initial family, admin user, organisations, teams, and feed configuration once.
+
+### Subsequent deploys
+
+Normal restarts and redeploys will:
+
+- run `prisma migrate deploy`
+- start the app
+
+They will **not** wipe and reseed your data.

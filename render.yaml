@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: sportscal
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    disk:
+      name: sportscal-data
+      mountPath: /app/prisma
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: file:/app/prisma/dev.db
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      - key: APP_URL
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SPORTS_CAL_FAMILY_NAME
+        sync: false
+      - key: SPORTS_CAL_FEED_SCHOOL_1ST_XI_URL
+        sync: false
+      - key: SPORTS_CAL_FEED_SCHOOL_U15A_URL
+        sync: false
+      - key: SPORTS_CAL_FEED_EALING_CC_URL
+        sync: false
+      - key: SPORTS_CAL_FEED_LORDS_YOUTH_URL
+        sync: false
+      - key: SPORTS_CAL_FEED_SPOND_URL
+        sync: false
