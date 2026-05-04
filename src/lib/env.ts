@@ -14,6 +14,9 @@ const envSchema = z.object({
   SPORTS_CAL_FEED_EALING_CC_URL: z.string().default(""),
   SPORTS_CAL_FEED_LORDS_YOUTH_URL: z.string().default(""),
   SPORTS_CAL_FEED_SPOND_URL: z.string().default(""),
+  SPOND_USERNAME: z.string().default(""),
+  SPOND_EMAIL: z.string().default(""),
+  SPOND_PASSWORD: z.string().default(""),
 });
 
 export const env = envSchema.parse({
@@ -33,4 +36,7 @@ export const env = envSchema.parse({
   SPORTS_CAL_FEED_LORDS_YOUTH_URL:
     process.env.SPORTS_CAL_FEED_LORDS_YOUTH_URL ?? "",
   SPORTS_CAL_FEED_SPOND_URL: process.env.SPORTS_CAL_FEED_SPOND_URL ?? "",
+  SPOND_USERNAME: process.env.SPOND_USERNAME ?? "",
+  SPOND_EMAIL: process.env.SPOND_EMAIL ?? "",
+  SPOND_PASSWORD: process.env.SPOND_PASSWORD ?? "",
 });

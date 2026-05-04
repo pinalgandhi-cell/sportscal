@@ -14,6 +14,7 @@ import { applyExclusionRules } from "@/lib/feeds/exclusions";
 import { buildEventDedupeKey, normalizeFeedUrl } from "@/lib/feeds/normalize";
 import { parseIcalEvents } from "@/lib/feeds/parse-ical";
 import type { FeedRuleInput, NormalizedFeedEvent, TeamCandidate } from "@/lib/feeds/types";
+import { fetchSpondFeedEvents, isSpondFeedUrl } from "@/lib/spond/feed";
 
 type RawTeamCandidate = {
   id: string;
@@ -150,6 +151,15 @@ async function fetchFeedBody(url: string) {
   return response.text();
 }
 
+async function fetchFeedEvents(feed: FeedWithRelations) {
+  if (isSpondFeedUrl(feed.url)) {
+    return fetchSpondFeedEvents(feed.url);
+  }
+
+  const icsBody = await fetchFeedBody(feed.url);
+  return parseIcalEvents(icsBody);
+}
+
 export async function syncFeed(
   feedId: string,
   prisma: PrismaClient = db,
@@ -231,8 +241,7 @@ export async function syncFeed(
       },
     });
 
-    const icsBody = await fetchFeedBody(feed.url);
-    const parsedEvents = parseIcalEvents(await icsBody);
+    const parsedEvents = await fetchFeedEvents(feed as FeedWithRelations);
     const { planned, excluded } = planFeedSyncOperations(
       feed as FeedWithRelations,
       parsedEvents,

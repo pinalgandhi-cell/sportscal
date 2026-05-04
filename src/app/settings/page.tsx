@@ -202,7 +202,7 @@ export default async function SettingsPage({
             <input
               className="h-10 rounded-full border border-[var(--border)] bg-white px-4 text-sm"
               name="url"
-              placeholder="webcal://..."
+              placeholder="webcal://... or spond://events?max=100"
               required
             />
             <div className="grid gap-3 sm:grid-cols-2">
@@ -263,7 +263,7 @@ export default async function SettingsPage({
                 Add feed
               </button>
               <span className="text-xs text-[var(--muted-foreground)]">
-                Topology is required. Use single-team for one team, club-level for one organisation with many teams, and multi-org when one URL mixes organisations.
+                Topology is required. Use single-team for one team, club-level for one organisation with many teams, and multi-org when one URL mixes organisations. Spond API feeds use SPOND_USERNAME and SPOND_PASSWORD from the environment.
               </span>
             </div>
           </form>
