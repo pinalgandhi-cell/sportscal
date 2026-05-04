@@ -50,4 +50,30 @@ describe("dashboard helpers", () => {
     expect(snapshot.transportGapCount).toBe(1);
     expect(snapshot.nextEvents[0]?.childName).toBe("Lana");
   });
+
+  it("keeps earlier-today events visible for the rest of the day", () => {
+    const now = new Date();
+    const earlierToday = new Date(now);
+    earlierToday.setHours(0, 1, 0, 0);
+
+    const snapshot = buildDashboardSnapshot(
+      [
+        {
+          id: "event-1",
+          childName: "Lana",
+          title: "Morning fixture",
+          date: earlierToday,
+          startTime: earlierToday,
+          endTime: earlierToday,
+          incomplete: false,
+          classificationStatus: "classified",
+          hasTransport: false,
+        },
+      ],
+      0,
+    );
+
+    expect(snapshot.transportGapCount).toBe(1);
+    expect(snapshot.nextEvents[0]?.title).toBe("Morning fixture");
+  });
 });

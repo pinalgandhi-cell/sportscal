@@ -122,10 +122,12 @@ export default async function HomePage() {
     effectiveEvents
       .filter((event) => {
         const now = new Date();
+        const today = new Date(now);
+        today.setHours(0, 0, 0, 0);
         const inOneWeek = new Date(now);
         inOneWeek.setDate(now.getDate() + 7);
 
-        return event.effective.date >= now && event.effective.date <= inOneWeek;
+        return event.effective.date >= today && event.effective.date <= inOneWeek;
       })
       .map((event) => ({
         id: event.id,

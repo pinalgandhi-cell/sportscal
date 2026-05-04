@@ -29,6 +29,12 @@ function formatDayMonth(value: Date) {
   return `${value.getUTCDate()} ${shortMonths[value.getUTCMonth()]}`;
 }
 
+function startOfLocalDay(value: Date) {
+  const date = new Date(value);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
 export function getMonthWeekendLabels(referenceDate: Date) {
   const weekends: string[] = [];
   const cursor = new Date(
@@ -68,8 +74,9 @@ export function buildDashboardSnapshot(
   events: DashboardEvent[],
   unresolvedConflictCount: number,
 ) {
+  const today = startOfLocalDay(new Date());
   const upcomingEvents = [...events]
-    .filter((event) => event.date >= new Date())
+    .filter((event) => event.date >= today)
     .sort((left, right) => left.date.getTime() - right.date.getTime());
 
   const nextEvents = new Map<string, (typeof upcomingEvents)[number]>();
